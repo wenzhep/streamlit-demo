@@ -16,7 +16,7 @@ from backend.utils import safe_stream_wrapper
 
 router = APIRouter(prefix=ROUTE_PREFIX)
 
-@router.post(MANUAL_PATH)
+@router.post(MANUAL_PATH, response_class=StreamingResponse)
 async def chat_manual(chat_req: ChatRequest, request: Request):
     raw_gen = LLMStreamService.generate_manual_chunks(chat_req.prompt)
     managed_stream = safe_stream_wrapper(raw_gen, request, is_starlette=False)
@@ -24,9 +24,16 @@ async def chat_manual(chat_req: ChatRequest, request: Request):
     return StreamingResponse(managed_stream, media_type="text/event-stream")
 
 
-@router.post(STARLETTE_PATH)
+@router.post(STARLETTE_PATH, response_class=EventSourceResponse)
 async def chat_starlette(chat_req: ChatRequest, request: Request):
-    raw_gen = LLMStreamService.generate_starlette_chunks(chat_req.prompt)
+    raw_gen = LLMStreamService.ollama_stream_generator(chat_req.prompt)
     managed_stream = safe_stream_wrapper(raw_gen, request, is_starlette=True)
-    
-    return EventSourceResponse(managed_stream)
+
+    custom_headers = {
+        "X-Accel-Buffering": "no",       
+        "Cache-Control": "no-cache, no-transform",
+        "Connection": "keep-alive",      
+        "Pragma": "no-cache"            
+    }
+
+    return EventSourceResponse(managed_stream, headers=custom_headers)

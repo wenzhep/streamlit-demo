@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head><title>SSE Test</title></head>
+<body>
+    <h3>connect (8000)</h3>
+    <button onclick="startTest()">Request</button>
+    <div id="output" style="white-space: pre-wrap; background: #eee; padding: 15px; margin-top: 10px;">Wait...</div>
+
+    <script>
+        async function startTest() {
+            const div = document.getElementById('output');
+            div.innerText = "Connecting...\n";
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/chat-starlette', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: 'hi' })
+                });
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder("utf-8");
+                
+                div.innerText += "✅ connected， waiting for stream...\n";
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) { div.innerText += "\n🏁 close stream"; break; }
+                    
+                    const chunk = decoder.decode(value, { stream: true });
+                    div.innerText += chunk;
+                }
+            } catch(e) {
+                div.innerText += "❌ failed: " + e.message;
+            }
+        }
+    </script>
+</body>
+</html>

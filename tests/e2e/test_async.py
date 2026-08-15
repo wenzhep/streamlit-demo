@@ -56,13 +56,13 @@ async def test_starlette_sse():
 
         # 3. Type a message into the chat widget and press enter to process layout rules
         await page.get_by_test_id("stChatInputTextArea").click()
-        await page.get_by_test_id("stChatInputTextArea").fill("hi starlette")
+        await page.get_by_test_id("stChatInputTextArea").fill("hi")
         await page.get_by_test_id("stChatInputTextArea").press("Enter")
 
         # 4. Wait and check if the expected text response streams/renders in the chat container
         # Playwright will automatically retry for up to 5 seconds until the text appears
         response_container = page.locator(".stMarkdown, [data-testid='stMarkdownContainer']").last
-        await expect(response_container).to_contain_text("hi starlette", timeout=10000)
+        await expect(response_container).to_contain_text("How", timeout=10000)
 
         # Clean up
         await browser.close()

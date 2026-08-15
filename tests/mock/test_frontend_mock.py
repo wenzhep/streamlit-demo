@@ -1,5 +1,6 @@
 import sys
 import os
+from unittest.mock import MagicMock
 import pytest
 import json
 from streamlit.testing.v1 import AppTest
@@ -20,24 +21,34 @@ def test_chat_streaming_with_network_mock(mocker):
     """Test the chat input flow by completely mocking out the HTTP streaming connection."""
     
     # 1. Create a dummy asynchronous generator to act as a fake SSE event stream
-    async def mock_aiter_sse(*args, **kwargs):
-        yield MockSSEEvent("token", json.dumps({"token": "Hello "}))
-        yield MockSSEEvent("token", json.dumps({"token": "World!"}))
-        yield MockSSEEvent("close", json.dumps({"status": "done"}))
+    #async def mock_aiter_sse(*args, **kwargs):
+    #    yield MockSSEEvent("token", json.dumps({"token": "Hello "}))
+    #    yield MockSSEEvent("token", json.dumps({"token": "World!"}))
+    #    yield MockSSEEvent("close", json.dumps({"status": "done"}))
 
-    # 2. Use mocker to mock out the async context manager 'aconnect_sse' inside frontend code
-    mock_connect = mocker.patch("httpx_sse.aconnect_sse")
+    mock_raw_sse_frames = [
+        "event: token\ndata: {\"token\": \"Hello \"}\n\n",
+        "event: token\ndata: {\"token\": \"World! \"}\n\n",
+        "event: close\ndata: {\"status\": \"done\"}\n\n"
+    ]
+    # Encode packets into binary chunks, matching response.iter_bytes() requirements
+    mock_bytes_chunks = [frame.encode('utf-8') for frame in mock_raw_sse_frames]
+
+    mock_response = MagicMock()
+    mock_response.iter_bytes.return_value = iter(mock_bytes_chunks)
+
+    mock_client = MagicMock()
+    mock_client.stream.return_value.__enter__.return_value = mock_response
+
+    mock_patched_client = mocker.patch("httpx.Client")
+    mock_patched_client.return_value.__enter__.return_value = mock_client
     
-    # Configure the mock to return an object possessing our custom mock loop generator
-    mock_context_manager = mock_connect.return_value.__aenter__.return_value
-    mock_context_manager.aiter_sse = mock_aiter_sse
-
     # 3. Boot up Streamlit AppTest tracking frame on main.py
     at = AppTest.from_file(MAIN_FILE).run()
     
     # 4. Trigger the view switch to land on our Starlette page file
     at.switch_page("2_starlette_sse.py").run()
-    
+
     # 5. Type a message into the chat widget and press enter to process layout rules
     at.chat_input[0].set_value("Explain quantum physics simply").run()
     

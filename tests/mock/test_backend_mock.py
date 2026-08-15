@@ -21,7 +21,7 @@ def test_api_route_with_mocked_service(mocker):
 
     # 2. Intercept the slow generator inside backend.service before route executes
     mocker.patch(
-        "backend.service.LLMStreamService.generate_starlette_chunks", 
+        "backend.service.LLMStreamService.ollama_stream_generator", 
         side_effect=mock_generate_chunks
     )
 
