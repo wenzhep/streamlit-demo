@@ -1,0 +1,18 @@
+BACKEND_HOST = "127.0.0.1"
+BACKEND_PORT = 8000
+BASE_URL = f"http://{BACKEND_HOST}:{BACKEND_PORT}"
+
+# Shared API endpoints paths
+ROUTE_PREFIX = "/api"
+MANUAL_PATH = "/chat-manual"
+STARLETTE_PATH = "/chat-starlette"
+
+API_URL_MANUAL = f"{BASE_URL}{ROUTE_PREFIX}{MANUAL_PATH}"
+API_URL_STARLETTE = f"{BASE_URL}{ROUTE_PREFIX}{STARLETTE_PATH}"
+
+APP_TITLE = "Dual-Style SSE AI Dashboard"
+
+
+SSE_API_URL = "http://127.0.0.1:8000/api"
+MANUAL_SSE_URL = f"{SSE_API_URL}/chat-manual"
+STARLETTE_SSE_URL = f"{SSE_API_URL}/chat-starlette"
