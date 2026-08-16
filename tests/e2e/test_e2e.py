@@ -11,7 +11,8 @@ async def test_page_navigation():
     async with async_playwright() as p:
         # 1. Launch a browser (headless=False lets you watch the magic happen)
         browser = await p.chromium.launch(headless=False, slow_mo=1000)
-        page = await browser.new_page()
+        context = await browser.new_context()
+        page = await context.new_page()
         
         # 2. slidebar navigation: Click links to navigate between pages and verify titles
         await page.goto(CHAT_UI_URL)
@@ -47,7 +48,9 @@ async def test_starlette_sse():
     async with async_playwright() as p:
         # 1. Launch a browser (headless=False lets you watch the magic happen)
         browser = await p.chromium.launch(headless=False, slow_mo=1000)
-        page = await browser.new_page()
+        context = await browser.new_context()
+        page = await context.new_page()
+
         
         # 2. go to the starlette SSE page and verify the title
         await page.goto(CHAT_UI_URL)

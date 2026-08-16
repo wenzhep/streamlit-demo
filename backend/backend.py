@@ -4,9 +4,11 @@ import os
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-# 🌟 Import RequestValidationError to catch FastAPI's early interceptors
 from fastapi.exceptions import RequestValidationError  
 import uvicorn
+
+from backend.latency_tracker_middleware import LatencyTrackerMiddleware
+from backend.custom_header_middleware import CustomHeaderMiddleware
 
 parent_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if parent_dir not in sys.path:
@@ -23,6 +25,14 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+)
+
+app.add_middleware(
+    CustomHeaderMiddleware,
+)
+
+app.add_middleware(
+    LatencyTrackerMiddleware,
 )
 
 # 🌟 NEW GLOBAL HANDLER: Catches the 422 validation and rewrites it to 400

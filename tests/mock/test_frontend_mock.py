@@ -47,7 +47,7 @@ def test_chat_streaming_with_network_mock(mocker):
     at = AppTest.from_file(MAIN_FILE).run()
     
     # 4. Trigger the view switch to land on our Starlette page file
-    at.switch_page("2_starlette_sse.py").run()
+    at.switch_page("starlette_sse.py").run()
 
     # 5. Type a message into the chat widget and press enter to process layout rules
     at.chat_input[0].set_value("Explain quantum physics simply").run()

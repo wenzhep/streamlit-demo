@@ -9,7 +9,7 @@ if root_dir not in sys.path:
 FRONTEND_PATH = os.path.join(root_dir, "frontend")
 MAIN_FILE = os.path.join(FRONTEND_PATH, "main.py")
 HOME_FILE = os.path.join(FRONTEND_PATH, "home.py")
-MANUAL_FILE = os.path.join(FRONTEND_PATH, "1_manual_sse.py")
+MANUAL_FILE = os.path.join(FRONTEND_PATH, "manual_sse.py")
 
 def test_home_dashboard_layout():
     """Verify that the home.py landing page compiles its structural layout accurately."""

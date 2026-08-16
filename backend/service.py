@@ -1,5 +1,6 @@
 import asyncio
 import json
+from turtle import st
 
 from fastapi import Request
 import ollama
@@ -7,6 +8,7 @@ import ollama
 class LLMStreamService:
     @staticmethod
     async def generate_manual_chunks(prompt: str):
+        print(f"LLMStreamService: Generating manual chunks for prompt: '{prompt}'")
         text = f"Manual service response for: '{prompt}'."
         for idx, word in enumerate(text.split(" ")):
             payload = {"token": word + " ", "index": idx}
@@ -30,10 +32,6 @@ class LLMStreamService:
         try:
             model_name = "deepseek-r1:1.5b"  
 
-            print(f"\n--- 🛰️ new request ---")
-            print(f"Prompt: {prompt}")
-            print(f"connect Ollama (model: {model_name})...")
-    
             client = ollama.AsyncClient(host="http://localhost:11434")  # 确保 Ollama 服务在本地运行并监听正确端口
             stream = await client.chat(
                 model=model_name,
@@ -41,14 +39,10 @@ class LLMStreamService:
                 stream=True
             )
 
-            print("connect Ollama successfully！start response：\n" + "="*30)
-
             full_res = ""
         
             async for chunk in stream:
                 content = chunk["message"]["content"]
-
-                print(content, end="", flush=True)
 
                 if content:
                     yield {
