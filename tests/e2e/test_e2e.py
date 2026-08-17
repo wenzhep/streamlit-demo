@@ -10,7 +10,7 @@ CHAT_UI_URL = "http://127.0.0.1:8501"
 async def test_page_navigation():
     async with async_playwright() as p:
         # 1. Launch a browser (headless=False lets you watch the magic happen)
-        browser = await p.chromium.launch(headless=False, slow_mo=1000)
+        browser = await p.chromium.launch(headless=True, slow_mo=1000)
         context = await browser.new_context()
         page = await context.new_page()
         
@@ -47,7 +47,7 @@ async def test_page_navigation():
 async def test_starlette_sse():
     async with async_playwright() as p:
         # 1. Launch a browser (headless=False lets you watch the magic happen)
-        browser = await p.chromium.launch(headless=False, slow_mo=1000)
+        browser = await p.chromium.launch(headless=True, slow_mo=1000)
         context = await browser.new_context()
         page = await context.new_page()
 
